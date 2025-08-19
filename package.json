@@ -14,7 +14,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node .",
-    "dev": "nodemon ."
+    "dev": "nodemon .",
+    "authDev": "nodemon auth.server.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
