@@ -19,9 +19,9 @@ const posts = [
         name: 'jessy',
         postName: 'Carbon footprint',
     }
-]
+];
 
-const authenticateToken = function (req, res, next) {
+const authenticateToken = function(req, res, next) {
     try {
         const authHeader = req.header('Authorization');
         const token = authHeader && authHeader.split(' ')[1];
@@ -34,26 +34,27 @@ const authenticateToken = function (req, res, next) {
         // which is user in this case
         jwt.verify(token, process.env.ACCESS_TOKEN_SECRET, (err, user) => {
             if (err) {
-                return res.status(403).send({ msg: 'invalid token' })
+                return res.status(403).send({ msg: 'invalid token' });
             }
 
             req.user = user;
             next();
-        })
+        });
     } catch (error) {
-        return res.status(500).send({ msg: 'internal server error '});
+        console.log('error while authenticating the token: ', error);
+        return res.status(500).send({ msg: 'internal server error ' });
     }
-}
+};
 
 app.get('/', (req, res) => {
-    res.status(200).send({ msg: 'welcome to jwt tutorial app' })
-})
+    res.status(200).send({ msg: 'welcome to jwt tutorial app' });
+});
 
 app.get('/posts', authenticateToken, (req, res) => {
-    res.json(posts.filter(post => post.name === req.user.username))
-})
+    res.json(posts.filter(post => post.name === req.user.username));
+});
 
 
 app.listen(process.env.PORT, () => {
-    console.log(`server listening at http://localhost:${process.env.PORT}`)
-})
+    console.log(`server listening at http://localhost:${process.env.PORT}`);
+});
