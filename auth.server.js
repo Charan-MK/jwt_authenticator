@@ -7,16 +7,35 @@ const jwt = require('jsonwebtoken');
 const app = express();
 app.use(express.json());
 
+const logger = require('./logger');
+
 const users = [];
 let refreshTokens = [];
 
 function generateAccessToken(user) {
-    return jwt.sign(user, process.env.ACCESS_TOKEN_SECRET, { expiresIn: '30s' });
+    logger.info('generateAccessToken: started');
+    let accessToken;
+    try {
+        accessToken = jwt.sign(user, process.env.ACCESS_TOKEN_SECRET, { expiresIn: '30s' });
+    } catch (error) {
+        accessToken = null;
+        logger.error('generateAccessToken: error generating access token: ', error);
+    }
+    logger.info('generateAccessToken: ended');
+    return accessToken;
 }
 
 function generateRefreshToken(user) {
-    const refreshToken = jwt.sign(user, process.env.REFRESH_TOKEN_SECRET);
-    refreshTokens.push(refreshToken);
+    logger.info('generateRefreshToken: started');
+
+    let refreshToken;
+    try {
+        refreshToken = jwt.sign(user, process.env.REFRESH_TOKEN_SECRET);
+        refreshTokens.push(refreshToken);
+    } catch (error) {
+        logger.error('generateRefreshToken: error generating refresh token: ', error);
+    }
+    logger.info('generateRefreshToken: ended');
     return refreshToken;
 }
 
@@ -34,7 +53,7 @@ app.post('/signup', async(req, res) => {
 
         res.status(201).send({ user: user.username, userAccessToken: accessToken, refreshToken: refreshToken });
     } catch (error) {
-        console.log('error whille hasing and storing the password: ', error);
+        logger.error('error whille hasing and storing the password: ', error);
         res.status(500).send({ msg: 'error while adding the user' });
     }
 });
@@ -55,7 +74,7 @@ app.post('/login', async(req, res) => {
         res.status(404).send({ msg: 'user not found' });
 
     } catch (error) {
-        console.log('error while authenticating the user', error);
+        logger.error('error while authenticating the user', error);
         res.status(500).send({ msg: 'invalid credentials' });
     }
 });
@@ -81,7 +100,7 @@ app.post('/token', async(req, res) => {
             return res.status(201).send({ accessToken });
         });
     } catch (error) {
-        console.log('error while generating access token using refresh token: ', error);
+        logger.error('error while generating access token using refresh token: ', error);
         res.status(500).send({ msg: 'internal server error' });
     }
 });
@@ -95,11 +114,11 @@ app.delete('/logout', (req, res) => {
         refreshTokens = refreshTokens.filter(token => token !== refreshToken);
         res.sendStatus(204);
     } catch (error) {
-        console.log('error: deleting the refresh token', error);
+        logger.error('error: deleting the refresh token', error);
         res.status(500).send();
     }
 });
 
 app.listen(process.env.AUTH_SERVER_PORT, () => {
-    console.log(`server listening at http://localhost:${process.env.AUTH_SERVER_PORT}`);
+    logger.info(`server listening at http://localhost:${process.env.AUTH_SERVER_PORT}`);
 });

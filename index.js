@@ -6,6 +6,8 @@ const jwt = require('jsonwebtoken');
 const app = express();
 app.use(express.json());
 
+const logger = require('./logger');
+
 const posts = [
     {
         name: 'jim',
@@ -41,20 +43,25 @@ const authenticateToken = function(req, res, next) {
             next();
         });
     } catch (error) {
-        console.log('error while authenticating the token: ', error);
+        logger.error('error while authenticating the token: ', error);
         return res.status(500).send({ msg: 'internal server error ' });
     }
 };
 
 app.get('/', (req, res) => {
+    logger.info('home route started');
     res.status(200).send({ msg: 'welcome to jwt tutorial app' });
+    logger.info('home route ended');
 });
 
 app.get('/posts', authenticateToken, (req, res) => {
+    logger.info('/posts route started');
     res.json(posts.filter(post => post.name === req.user.username));
+    logger.info('/posts route ended');
+
 });
 
 
 app.listen(process.env.PORT, () => {
-    console.log(`server listening at http://localhost:${process.env.PORT}`);
+    logger.info(`server listening at http://localhost:${process.env.PORT}`);
 });
